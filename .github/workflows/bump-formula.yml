@@ -1,0 +1,56 @@
+name: Bump Formula
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "GitHub repo name under taylortyler-1 (e.g. curb)"
+        required: true
+        type: string
+      formula:
+        description: "Formula filename without .rb (e.g. curb)"
+        required: true
+        type: string
+      tag:
+        description: "Git tag (e.g. v0.1.5)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: bump-formula
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update formula url and sha256
+        env:
+          REPO: ${{ inputs.repo }}
+          FORMULA: ${{ inputs.formula }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          FILE="Formula/${FORMULA}.rb"
+          URL="https://github.com/taylortyler-1/${REPO}/archive/refs/tags/${TAG}.tar.gz"
+          SHA="$(curl -fsSL "$URL" | sha256sum | awk '{print $1}')"
+
+          test -f "$FILE"
+          sed -i "s|url \".*\"|url \"${URL}\"|" "$FILE"
+          sed -i "s|sha256 \".*\"|sha256 \"${SHA}\"|" "$FILE"
+
+          git diff --exit-code "$FILE" && echo "No changes needed" && exit 0
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -m "chore(${FORMULA}): update to ${TAG}"
+          git push
+
+      - name: Verify formula loads cleanly
+        if: false # optional: switch to macos-latest / install brew if you want CI audits
+        run: brew audit --strict "Formula/${{ inputs.formula }}.rb"
