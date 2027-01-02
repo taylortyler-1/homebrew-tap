@@ -1,8 +1,8 @@
 class Curb < Formula
   desc "Go CLI that enforces architecture boundaries for AI coding agents and CI"
   homepage "https://github.com/taylortyler-1/curb"
-  url "https://github.com/taylortyler-1/curb/archive/refs/tags/v0.1.5.tar.gz"
-  sha256 "ca0e9d778f90bbd3ed20f3d9fbb7021d84be76e43d86216083fb72150acdb3ea"
+  url "https://github.com/taylortyler-1/curb/archive/refs/tags/v0.1.6.tar.gz"
+  sha256 "da1e1952a62166a8e29b8acfbb10ef14ae53b6ea3de4341903eac12c931f734f"
   license "MIT"
 
   depends_on "go" => :build
